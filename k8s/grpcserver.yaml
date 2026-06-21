@@ -1,0 +1,45 @@
+# --- Deployment：--
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grpcserver
+  labels:
+    app: grpcserver
+spec:
+  replicas: 3              # ≥3
+  selector:
+    matchLabels:
+      app: grpcserver
+  template:
+    metadata:
+      labels:
+        app: grpcserver
+    spec:
+      containers:
+      - name: grpcserver
+        image: vote-grpcserver:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 50051
+        - containerPort: 9100
+          name: metrics
+        env:
+        - name: REDIS_ADDR
+          value: "redis-service:6379"
+---
+# --- Service：gRPC + metrics ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grpcserver-service
+spec:
+  selector:
+    app: grpcserver
+  ports:
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  - name: metrics
+    port: 9100
+    targetPort: 9100
+  type: ClusterIP

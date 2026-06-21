@@ -1,0 +1,55 @@
+# --- Deployment：定义 Pod ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels:
+    app: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine       # 用 Redis 官方镜像
+        ports:
+        - containerPort: 6379       # Redis 默认端口
+        args: ["--appendonly", "yes"]  # 开启 AOF 持久化，数据写硬盘
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data          # Redis 数据目录
+      volumes:
+      - name: redis-data
+        persistentVolumeClaim:
+          claimName: redis-pvc
+---
+# --- PVC：申请持久化硬盘 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce     # 只能被一个 Pod 挂载
+  resources:
+    requests:
+      storage: 1Gi    # 申请 1GB 空间
+---
+# --- Service：内部访问地址 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+spec:
+  selector:
+    app: redis
+  ports:
+  - port: 6379              # Service 的端口
+    targetPort: 6379        # Pod 的端口
+  type: ClusterIP           # 仅集群内部可访问

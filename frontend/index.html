@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>技术分享会投票系统</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 加载遮罩 -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p class="loading-text">投票中…</p>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <div class="container">
+
+    <!-- 头部 -->
+    <header class="header">
+      <div class="badge">IEG · 技术分享</div>
+      <h1>技术分享会话题投票</h1>
+      <p class="subtitle">选出你最感兴趣的技术话题，决定下一次分享会的主题 🚀</p>
+    </header>
+
+    <!-- 总览统计 -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="number" id="totalVotes">0</div>
+        <div class="label">总投票数</div>
+      </div>
+      <div class="stat-item">
+        <div class="number" id="totalTopics">10</div>
+        <div class="label">候选话题</div>
+      </div>
+      <div class="stat-item">
+        <div class="number" id="leadingTopic">--</div>
+        <div class="label">当前领先</div>
+      </div>
+    </div>
+
+    <!-- 投票操作栏 -->
+    <div class="action-bar" id="actionBar">
+      <button class="submit-btn" id="submitBtn" disabled>提交投票</button>
+      <button class="unvote-btn" id="unvoteBtn" style="display:none">撤销投票</button>
+      <span class="action-hint" id="actionHint">请勾选你想要投票的话题（可多选）</span>
+    </div>
+
+    <!-- 游戏后端分类 -->
+    <div class="section-title game">
+      <span class="icon">🎮</span> 游戏后端开发
+    </div>
+    <div class="topics-grid" id="gameTopics"></div>
+
+    <!-- AI/大模型分类 -->
+    <div class="section-title ai">
+      <span class="icon">🤖</span> AI & 大模型
+    </div>
+    <div class="topics-grid" id="aiTopics"></div>
+
+    <!-- 底部 -->
+    <div class="footer">
+      <span class="dot live"></span> 结果实时更新中 · IEG 技术分享会投票系统
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

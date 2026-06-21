@@ -1,0 +1,93 @@
+{
+  "apiVersion": "",
+  "title": "投票系统监控",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "投票 QPS",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "sum(rate(vote_requests_total[30s])) by (result)",
+          "legendFormat": "{{result}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "投票延迟 P99 (秒)",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "histogram_quantile(0.99, sum(rate(vote_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "P99"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "撤销 QPS",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "sum(rate(unvote_requests_total[30s])) by (result)",
+          "legendFormat": "{{result}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP 请求 QPS",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "sum(rate(httpserver_requests_total[30s])) by (path, status)",
+          "legendFormat": "{{path}}/{{status}}"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }
+    },
+    {
+      "type": "stat",
+      "title": "投票成功率",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "sum(rate(vote_requests_total{result=\"Success\"}[30s])) / sum(rate(vote_requests_total[30s])) * 100"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } },
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 16 }
+    },
+    {
+      "type": "stat",
+      "title": "投票总数",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "sum(vote_requests_total{result=\"Success\"})"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 16 }
+    },
+    {
+      "type": "stat",
+      "title": "撤销总数",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "dfps9xbyzb37kd" },
+          "expr": "sum(unvote_requests_total{result=\"Success\"})"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 16 }
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 35,
+  "tags": [],
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {}
+}

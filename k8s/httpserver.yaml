@@ -1,0 +1,39 @@
+# --- Deployment：---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpserver
+  labels:
+    app: httpserver
+spec:
+  replicas: 3              # ≥3
+  selector:
+    matchLabels:
+      app: httpserver
+  template:
+    metadata:
+      labels:
+        app: httpserver
+    spec:
+      containers:
+      - name: httpserver
+        image: vote-httpserver:latest     # 构建的镜像
+        imagePullPolicy: IfNotPresent     # 本地有镜像就不去网上拉
+        ports:
+        - containerPort: 8080
+        env:
+        - name: GRPC_ADDR                # 环境变量！替代原来的 localhost:50051
+          value: "grpcserver-service:50051"  # 通过 Service 名访问 grpcserver
+---
+# --- Service：---
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpserver-service
+spec:
+  selector:
+    app: httpserver
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: NodePort            # 允许从本机浏览器访问

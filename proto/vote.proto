@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package vote;
+
+// go_package 指定生成的 Go 代码的导入路径
+// 格式：模块路径/子目录;包名
+option go_package = "./pb;pb";
+
+// ==========================================
+// VoteService — 投票 gRPC 服务
+// ==========================================
+service VoteService {
+  // Vote 给选中的话题投票
+  rpc Vote(VoteRequest) returns (VoteResponse);
+  // Unvote 撤销自己的全部投票
+  rpc Unvote(UnvoteRequest) returns (UnvoteResponse);
+  // GetResults 获取所有话题的当前票数
+  rpc GetResults(GetResultsRequest) returns (GetResultsResponse);
+}
+
+// ==========================================
+// 消息定义
+// ==========================================
+
+message VoteRequest {
+  repeated string topic_ids = 1;  // 选择的话题 ID 列表
+  string voter_id          = 2;   // 投票人唯一标识（前端生成，存 localStorage）
+}
+
+message VoteResponse {
+  bool   success = 1;
+  string message = 2;
+  map<string, int32> votes = 3;  // 返回全部话题的最新票数
+  repeated string voted_topics = 4;  // 返回当前用户已投的话题列表
+}
+
+message GetResultsRequest {
+  // 空请求，不需要参数
+}
+
+message GetResultsResponse {
+  map<string, int32> votes = 1;  // 全部话题的票数
+}
+
+message UnvoteRequest {
+  string voter_id = 1;  // 要撤销投票的 voter_id
+}
+
+message UnvoteResponse {
+  bool   success = 1;
+  string message = 2;
+  map<string, int32> votes = 3;  // 返回撤销后的最新票数
+}
